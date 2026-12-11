@@ -47,6 +47,13 @@ tz="${TIME_ZONE:-Etc/UTC}"
 [ -f "/usr/share/zoneinfo/$tz" ] || notice "TIME_ZONE must be a time zone name like Europe/Berlin or Etc/UTC (got \"$tz\")."
 [[ "${SEAHUB_WORKERS:-2}" =~ ^([1-9]|1[0-6])$ ]] || notice "SEAHUB_WORKERS must be a number from 1 to 16 (got \"${SEAHUB_WORKERS}\")."
 export SEAHUB_WORKERS="${SEAHUB_WORKERS:-2}"
+# The image has no defaults for these (upstream's compose file always passes them).
+export SEAFILE_MYSQL_DB_CCNET_DB_NAME="${SEAFILE_MYSQL_DB_CCNET_DB_NAME:-ccnet_db}"
+export SEAFILE_MYSQL_DB_SEAFILE_DB_NAME="${SEAFILE_MYSQL_DB_SEAFILE_DB_NAME:-seafile_db}"
+export SEAFILE_MYSQL_DB_SEAHUB_DB_NAME="${SEAFILE_MYSQL_DB_SEAHUB_DB_NAME:-seahub_db}"
+for v in SEAFILE_MYSQL_DB_CCNET_DB_NAME SEAFILE_MYSQL_DB_SEAFILE_DB_NAME SEAFILE_MYSQL_DB_SEAHUB_DB_NAME; do
+	[[ "${!v}" =~ ^[A-Za-z0-9_]{1,64}$ ]] || notice "$v must be a database name of letters, digits and _ (got \"${!v}\")."
+done
 for v in SEAFILE_MYSQL_DB_HOST SEAFILE_MYSQL_DB_USER SEAFILE_MYSQL_DB_PASSWORD; do
 	[ -n "${!v:-}" ] || notice "$v is empty. Restore it from the template."
 done

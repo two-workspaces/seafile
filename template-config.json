@@ -113,6 +113,21 @@
           "description": "Password for that user, generated - don't change it after the first boot",
           "isOptional": false
         },
+        "SEAFILE_MYSQL_DB_CCNET_DB_NAME": {
+          "defaultValue": "ccnet_db",
+          "description": "Database Seafile creates on first boot - leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_MYSQL_DB_SEAFILE_DB_NAME": {
+          "defaultValue": "seafile_db",
+          "description": "Database Seafile creates on first boot - leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_MYSQL_DB_SEAHUB_DB_NAME": {
+          "defaultValue": "seahub_db",
+          "description": "Database Seafile creates on first boot - leave as is",
+          "isOptional": false
+        },
         "INIT_SEAFILE_MYSQL_ROOT_PASSWORD": {
           "defaultValue": "${{MariaDB.MARIADB_ROOT_PASSWORD}}",
           "description": "MariaDB root password, used on first boot to create the databases - leave as is",
