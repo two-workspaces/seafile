@@ -44,7 +44,7 @@
 
 **Email.** Seafile sends share notifications and password resets by SMTP, which Railway allows only on the Pro plan. Configure it in `/shared/seafile/conf/seahub_settings.py` on the volume (`EMAIL_HOST` etc.) if you need it; everything else works without mail.
 
-**Memory.** Seafile uses about MEMORY_TBD; MariaDB about MARIADB_TBD and Redis a few MB. `SEAHUB_WORKERS` (2 by default) sets the web workers, about 100 MB each.
+**Memory.** Seafile holds about 0.45 GB with one web worker, MariaDB about 0.15–0.2 GB and Redis about 10 MB. It runs on a 0.5 GB plan (tested with 8 parallel users uploading and downloading, no process killed, but close to the limit); 1 GB per service is comfortable. `SEAHUB_WORKERS=auto` starts one web worker under 1.5 GB and two above; each extra worker needs about 100 MB. If the kernel kills a process for memory, the deploy log says so.
 
 **Not included.** SeaDoc (collaborative documents), the notification server and Seafile AI run as separate upstream services and are off here. Full-text search is a Seafile Professional feature.
 
