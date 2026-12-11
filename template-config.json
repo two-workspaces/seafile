@@ -54,8 +54,8 @@
           "isOptional": false
         },
         "SEAHUB_WORKERS": {
-          "defaultValue": "2",
-          "description": "Web worker processes (about 100 MB each); raise it for many users",
+          "defaultValue": "auto",
+          "description": "Web worker processes, ~100 MB each; auto = 1 under 1.5 GB of memory, else 2",
           "isOptional": false
         },
         "ENABLE_SEAFDAV": {

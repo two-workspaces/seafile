@@ -14,7 +14,7 @@ RUN set -eux; \
   # Seahub's gunicorn is written with 5 workers x 4 threads (~0.5 GB on its own). Read the
   # count from SEAHUB_WORKERS instead; the wrapper also rewrites existing configs.
   f=/opt/seafile/seafile-server-14.0.12/setup-seafile-mysql.py; \
-  sed -i "s/^workers = 5$/workers = int(os.environ.get('SEAHUB_WORKERS', '2'))/" "$f"; \
+  sed -i "s/^workers = 5$/workers = int(os.environ.get('SEAHUB_WORKERS', '1'))/" "$f"; \
   grep -q "SEAHUB_WORKERS" "$f"
 
 ENV PORT=80

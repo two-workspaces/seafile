@@ -45,8 +45,17 @@ jwt="${JWT_PRIVATE_KEY:-}"
 [ "${#jwt}" -ge 32 ] || notice "JWT_PRIVATE_KEY must be at least 32 characters (Seafile signs internal tokens with it). The template generates one; restore it."
 tz="${TIME_ZONE:-Etc/UTC}"
 [ -f "/usr/share/zoneinfo/$tz" ] || notice "TIME_ZONE must be a time zone name like Europe/Berlin or Etc/UTC (got \"$tz\")."
-[[ "${SEAHUB_WORKERS:-2}" =~ ^([1-9]|1[0-6])$ ]] || notice "SEAHUB_WORKERS must be a number from 1 to 16 (got \"${SEAHUB_WORKERS}\")."
-export SEAHUB_WORKERS="${SEAHUB_WORKERS:-2}"
+# Seahub workers: each is a full Django process (~100 MB). "auto" gives one under 1.5 GB
+# (Free and Trial plans) and two above. memory.max is the plan's ceiling on paid plans,
+# so never scale up from it.
+w="${SEAHUB_WORKERS:-auto}"
+if [ "$w" = auto ]; then
+	w=2
+	if [ -r /sys/fs/cgroup/memory.max ] && [ "$(cat /sys/fs/cgroup/memory.max)" != max ] \
+		&& [ "$(cat /sys/fs/cgroup/memory.max)" -lt 1500000000 ]; then w=1; fi
+fi
+[[ "$w" =~ ^([1-9]|1[0-6])$ ]] || notice "SEAHUB_WORKERS must be auto or a number from 1 to 16 (got \"${SEAHUB_WORKERS}\")."
+export SEAHUB_WORKERS="$w"
 # The image has no defaults for these (upstream's compose file always passes them).
 export SEAFILE_MYSQL_DB_CCNET_DB_NAME="${SEAFILE_MYSQL_DB_CCNET_DB_NAME:-ccnet_db}"
 export SEAFILE_MYSQL_DB_SEAFILE_DB_NAME="${SEAFILE_MYSQL_DB_SEAFILE_DB_NAME:-seafile_db}"
@@ -103,8 +112,23 @@ fi
 # Volumes set up by the stock image have "workers = 5" baked in; read SEAHUB_WORKERS instead.
 g=/shared/seafile/conf/gunicorn.conf.py
 if [ -f "$g" ]; then
-	sed -i "s/^workers = .*/workers = int(os.environ.get('SEAHUB_WORKERS', '2'))/" "$g"
+	sed -i "s/^workers = .*/workers = int(os.environ.get('SEAHUB_WORKERS', '1'))/" "$g"
 fi
 echo "railway: Seahub with $SEAHUB_WORKERS worker(s), public URL ${SEAFILE_SERVER_PROTOCOL}://${h}" >&2
+
+# Say so in the deploy log when the kernel kills a process for memory: Seahub's workers
+# are restarted quietly and the only other sign is a 502 in the browser.
+if [ -r /sys/fs/cgroup/memory.events ]; then
+	(
+		seen=$(awk '$1=="oom_kill"{print $2}' /sys/fs/cgroup/memory.events)
+		while sleep 30; do
+			n=$(awk '$1=="oom_kill"{print $2}' /sys/fs/cgroup/memory.events)
+			if [ "${n:-0}" -gt "${seen:-0}" ]; then
+				echo "railway: out of memory: the kernel killed $((n - seen)) process(es) (total $n). Give the Seafile service more memory in Settings > Resources, or lower SEAHUB_WORKERS." >&2
+				seen=$n
+			fi
+		done
+	) &
+fi
 
 exec "$@"
