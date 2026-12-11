@@ -1,0 +1,218 @@
+{
+  "buckets": {},
+  "services": {
+    "fbcdcedb-6b9b-4cca-9f04-c8f3fc6c7390": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/seafile/main/icon.png",
+      "name": "Seafile",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api2/ping/",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/seafile",
+        "rootDirectory": "/"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "80",
+          "description": "Port nginx listens on - leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_SERVER_HOSTNAME": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public domain only (no https://); set it to your custom domain if you add one, then redeploy",
+          "isOptional": false
+        },
+        "SEAFILE_SERVER_PROTOCOL": {
+          "defaultValue": "https",
+          "description": "Railway serves the domain over TLS - leave as https",
+          "isOptional": false
+        },
+        "INIT_SEAFILE_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Admin login email, created on first boot only - change it later in the web UI",
+          "isOptional": false
+        },
+        "INIT_SEAFILE_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(20)}}",
+          "description": "Admin password, set on first boot only - change it later in the web UI",
+          "isOptional": false
+        },
+        "JWT_PRIVATE_KEY": {
+          "defaultValue": "${{secret(48)}}",
+          "description": "Signs Seafile's internal tokens, generated - don't change it",
+          "isOptional": false
+        },
+        "TIME_ZONE": {
+          "defaultValue": "Etc/UTC",
+          "description": "Server time zone, e.g. Europe/Berlin",
+          "isOptional": false
+        },
+        "SEAHUB_WORKERS": {
+          "defaultValue": "2",
+          "description": "Web worker processes (about 100 MB each); raise it for many users",
+          "isOptional": false
+        },
+        "ENABLE_SEAFDAV": {
+          "defaultValue": "false",
+          "description": "Serve WebDAV at /seafdav (true/false)",
+          "isOptional": false
+        },
+        "ENABLE_SEADOC": {
+          "defaultValue": "false",
+          "description": "SeaDoc needs its own sdoc-server service, not included - leave false",
+          "isOptional": false
+        },
+        "ENABLE_NOTIFICATION_SERVER": {
+          "defaultValue": "false",
+          "description": "The notification server is a separate service, not included - leave false",
+          "isOptional": false
+        },
+        "ENABLE_GO_FILESERVER": {
+          "defaultValue": "true",
+          "description": "Use the faster Go file server for uploads and downloads - leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_LOG_TO_STDOUT": {
+          "defaultValue": "true",
+          "description": "Send Seafile's logs to the Railway deploy log",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the databases before Seafile answers",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for Seafile to stop cleanly on redeploy",
+          "isOptional": false
+        },
+        "SEAFILE_MYSQL_DB_HOST": {
+          "defaultValue": "${{MariaDB.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "MariaDB host - private network only, leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_MYSQL_DB_PORT": {
+          "defaultValue": "3306",
+          "description": "MariaDB port - leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_MYSQL_DB_USER": {
+          "defaultValue": "seafile",
+          "description": "Database user Seafile creates on first boot - leave as is",
+          "isOptional": false
+        },
+        "SEAFILE_MYSQL_DB_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password for that user, generated - don't change it after the first boot",
+          "isOptional": false
+        },
+        "INIT_SEAFILE_MYSQL_ROOT_PASSWORD": {
+          "defaultValue": "${{MariaDB.MARIADB_ROOT_PASSWORD}}",
+          "description": "MariaDB root password, used on first boot to create the databases - leave as is",
+          "isOptional": false
+        },
+        "CACHE_PROVIDER": {
+          "defaultValue": "redis",
+          "description": "Cache backend - leave as is",
+          "isOptional": false
+        },
+        "REDIS_HOST": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Redis host - private network only, leave as is",
+          "isOptional": false
+        },
+        "REDIS_PORT": {
+          "defaultValue": "6379",
+          "description": "Redis port - leave as is",
+          "isOptional": false
+        },
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{Redis.REDIS_PASSWORD}}",
+          "description": "Redis password - wired to the Redis service, leave as is",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>": {}
+        }
+      },
+      "volumeMounts": {
+        "fbcdcedb-6b9b-4cca-9f04-c8f3fc6c7390": {
+          "mountPath": "/shared"
+        }
+      }
+    },
+    "67c5d388-f5a9-4bb6-8ea5-907f2cae68ab": {
+      "icon": "https://raw.githubusercontent.com/docker-library/docs/master/mariadb/logo.png",
+      "name": "MariaDB",
+      "build": {},
+      "deploy": {
+        "startCommand": "docker-entrypoint.sh mariadbd --datadir=/var/lib/mysql/data",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "mariadb:10.11.20"
+      },
+      "variables": {
+        "MARIADB_ROOT_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Auto-generated root password; Seafile uses it once to create its databases",
+          "isOptional": false
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "defaultValue": "1",
+          "description": "Upgrade the system tables after a MariaDB version bump",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for MariaDB to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {}
+      },
+      "volumeMounts": {
+        "67c5d388-f5a9-4bb6-8ea5-907f2cae68ab": {
+          "mountPath": "/var/lib/mysql"
+        }
+      }
+    },
+    "e7fe4ddb-788e-4330-98f9-def5790a0470": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save \"\" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      }
+    }
+  }
+}

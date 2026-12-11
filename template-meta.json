@@ -1,0 +1,7 @@
+{
+  "name": "Seafile",
+  "short_name": "Seafile Server",
+  "description": "File sync and share with desktop and mobile clients; Dropbox alternative",
+  "category": "Storage",
+  "image": "https://raw.githubusercontent.com/two-workspaces/seafile/main/icon.png"
+}
