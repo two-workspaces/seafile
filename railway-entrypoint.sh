@@ -56,6 +56,9 @@ if [ "$w" = auto ]; then
 fi
 [[ "$w" =~ ^([1-9]|1[0-6])$ ]] || notice "SEAHUB_WORKERS must be auto or a number from 1 to 16 (got \"${SEAHUB_WORKERS}\")."
 export SEAHUB_WORKERS="$w"
+# The Go file server's heap grows to ~150 MB under parallel transfers and Go doesn't see the
+# cgroup limit; on small plans make its garbage collector work harder instead.
+if [ "$w" = 1 ] && [ -z "${GOMEMLIMIT:-}" ]; then export GOMEMLIMIT=96MiB; fi
 # The image has no defaults for these (upstream's compose file always passes them).
 export SEAFILE_MYSQL_DB_CCNET_DB_NAME="${SEAFILE_MYSQL_DB_CCNET_DB_NAME:-ccnet_db}"
 export SEAFILE_MYSQL_DB_SEAFILE_DB_NAME="${SEAFILE_MYSQL_DB_SEAFILE_DB_NAME:-seafile_db}"
