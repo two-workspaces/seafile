@@ -4,5 +4,6 @@
   "description": "File sync and share with desktop and mobile clients; Dropbox alternative",
   "category": "Storage",
   "image": "https://raw.githubusercontent.com/two-workspaces/seafile/main/icon.png",
-  "id": "8090fa31-f35c-4810-8381-2ec55f147b8e"
+  "id": "8090fa31-f35c-4810-8381-2ec55f147b8e",
+  "published": true
 }
